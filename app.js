@@ -782,14 +782,7 @@ $("#modalDeleteBtn").addEventListener("click", async () => {
 });
 
 $("#speakBtn").addEventListener("click", () => {
-  if (!("speechSynthesis" in window)) {
-    toast("Text-to-speech is not supported by this browser.");
-    return;
-  }
-  const utter = new SpeechSynthesisUtterance(t("speakMsg"));
-  utter.lang = getLang() === "te" ? "te-IN" : getLang() === "hi" ? "hi-IN" : "en-IN";
-  speechSynthesis.cancel();
-  speechSynthesis.speak(utter);
+  vaSpeak(t("speakMsg"));
 });
 
 $("#stopBtn").addEventListener("click", () => window.speechSynthesis?.cancel());
@@ -983,22 +976,88 @@ function highlightElement(selector) {
   }
 }
 
+let availableVoices = [];
+function refreshVoices() {
+  if (!("speechSynthesis" in window)) return [];
+  availableVoices = window.speechSynthesis.getVoices() || [];
+  return availableVoices;
+}
+if ("speechSynthesis" in window) {
+  refreshVoices();
+  window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+}
+
+function pickVoiceForLang(lang) {
+  const voices = availableVoices.length ? availableVoices : refreshVoices();
+  if (!voices.length) return null;
+  if (lang === "te") {
+    return (
+      voices.find((v) => v.lang.toLowerCase() === "te-in") ||
+      voices.find((v) => v.lang.toLowerCase().startsWith("te")) ||
+      voices.find((v) => /telugu|shruti|mohan|chitra/i.test(v.name)) ||
+      null
+    );
+  }
+  if (lang === "hi") {
+    return (
+      voices.find((v) => v.lang.toLowerCase() === "hi-in") ||
+      voices.find((v) => v.lang.toLowerCase().startsWith("hi")) ||
+      voices.find((v) => /hindi|swara|madhur|kalpana|hemant/i.test(v.name)) ||
+      null
+    );
+  }
+  return (
+    voices.find((v) => v.lang.toLowerCase() === "en-in") ||
+    voices.find((v) => v.lang.toLowerCase().startsWith("en")) ||
+    null
+  );
+}
+
+let vaSpeakTimer = null;
 function vaSpeak(text) {
   const dict = vt();
+  const lang = getLang();
   $("#vaStatus").textContent = text;
   if (!("speechSynthesis" in window)) {
     toast(dict.noTts);
     return;
   }
+
+  const matchedVoice = pickVoiceForLang(lang);
+  if ((lang === "te" || lang === "hi") && availableVoices.length > 0 && !matchedVoice) {
+    const langName = lang === "te" ? "Telugu (తెలుగు)" : "Hindi (हिन्दी)";
+    const hint = lang === "te"
+      ? "⚠ మీ పరికరంలో తెలుగు వాయిస్ ప్యాక్ ఇన్‌స్టాల్ కాలేదు. Windows: Settings → Time & language → Speech → Add voices → Telugu. Android: Settings → Text-to-speech → Telugu డౌన్‌లోడ్ చేయండి. (Chrome/Edge లో Online Telugu voice కూడా పనిచేస్తుంది.)"
+      : `⚠ ${langName} voice pack is not installed on this device. Install it in Windows/Android Speech settings or use Chrome/Edge with online voices.`;
+    $("#vaStatus").textContent = `${text}\n\n${hint}`;
+    toast(`No ${langName} voice installed on this device`);
+    return;
+  }
+
   const utter = new SpeechSynthesisUtterance(text);
-  const lang = getLang();
-  utter.lang = lang === "te" ? "te-IN" : lang === "hi" ? "hi-IN" : "en-IN";
+  utter.lang = matchedVoice ? matchedVoice.lang : (lang === "te" ? "te-IN" : lang === "hi" ? "hi-IN" : "en-IN");
+  if (matchedVoice) utter.voice = matchedVoice;
   utter.rate = vaSlow ? 0.78 : 0.94;
   utter.onstart = () => $("#voiceOrb").classList.add("speaking");
   utter.onend = () => $("#voiceOrb").classList.remove("speaking");
-  utter.onerror = () => $("#voiceOrb").classList.remove("speaking");
+  utter.onerror = (ev) => {
+    $("#voiceOrb").classList.remove("speaking");
+    if (ev.error && ev.error !== "canceled" && ev.error !== "interrupted") {
+      toast(`Voice error (${ev.error}). Check ${lang === "te" ? "Telugu" : lang === "hi" ? "Hindi" : "English"} speech pack.`);
+    }
+  };
+
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utter);
+  clearTimeout(vaSpeakTimer);
+  // Small delay avoids Chrome/Edge dropping speak() immediately after cancel()
+  vaSpeakTimer = setTimeout(() => {
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (err) {
+      $("#voiceOrb").classList.remove("speaking");
+      toast(dict.noTts);
+    }
+  }, 50);
 }
 
 function vaStop() {
