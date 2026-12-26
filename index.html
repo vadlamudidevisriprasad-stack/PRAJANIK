@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f2e4a">
+  <meta name="description" content="Prajanik — Official offline-first public services portal prototype for citizens and CSC workers.">
+  <title>Prajanik — Official Offline Public Services</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/jpeg" href="icons/prajanik-logo.jpg">
+  <link rel="apple-touch-icon" href="icons/prajanik-logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <div class="gov-strip" role="note">
+    <div class="gov-strip-inner">
+      <span id="stripLabel">Digital Public Services Prototype · Offline-First Portal</span>
+      <div class="strip-actions">
+        <button id="installBtn" class="strip-btn hidden" type="button">⬇ Install App</button>
+        <span id="offlineBadge" class="strip-offline">● Checking…</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="brandHomeBtn" class="brand" type="button" aria-label="Prajanik Home">
+        <span class="brand-logo-wrap">
+          <img src="icons/prajanik-logo.jpg" alt="Prajanik" class="brand-logo-img">
+        </span>
+        <span class="brand-text">
+          <small id="brandSub">Offline Public Services</small>
+        </span>
+      </button>
+
+      <div class="top-actions">
+        <span id="roleBadge" class="role-badge hidden"></span>
+        <button id="logoutBtn" class="logout-btn hidden" type="button">Log out</button>
+        <label class="lang-wrap" for="language">
+          <span class="sr-only">Language</span>
+          <select id="language" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="te">తెలుగు</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- WELCOME SCREEN -->
+    <section id="welcomeScreen" class="welcome-wrap" aria-labelledby="welcomeTitle">
+      <div class="welcome-hero">
+        <div class="welcome-hero-copy">
+          <p class="eyebrow" id="welcomeEyebrow">PRAJANIK • DIGITAL PUBLIC SERVICES</p>
+          <h1 id="welcomeTitle">Public services that keep moving, even offline.</h1>
+          <p id="welcomeLead">Prepare welfare, ration, and certificate applications at home or at a CSC centre. Everything is encrypted and stored locally on this device until connectivity returns.</p>
+          <div class="hero-cta-row">
+            <button id="getStartedBtn" class="btn primary lg" type="button">
+              <span id="getStartedText">Get started</span> <span aria-hidden="true">→</span>
+            </button>
+            <button id="browseServicesWelcomeBtn" class="btn ghost-light lg" type="button">
+              <span id="browseServicesText">View services</span>
+            </button>
+          </div>
+          <div class="trust-row">
+            <span class="trust-pill">🔒 AES-GCM Local Encryption</span>
+            <span class="trust-pill">📶 Works 100% Offline</span>
+            <span class="trust-pill">🌐 EN · తెలుగు · हिन्दी</span>
+          </div>
+        </div>
+        <div class="welcome-emblem" aria-hidden="true">
+          <div class="emblem-card">
+            <div class="emblem-head">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="emblem-title">Offline Vault</span>
+            </div>
+            <div class="emblem-row"><span>Pension Assistance</span><span class="chip-ok">Ready</span></div>
+            <div class="emblem-row"><span>Ration Card Service</span><span class="chip-ok">Ready</span></div>
+            <div class="emblem-row"><span>Income Certificate</span><span class="chip-ok">Ready</span></div>
+            <div class="emblem-row"><span>Residence Certificate</span><span class="chip-ok">Ready</span></div>
+            <div class="emblem-foot">Zero-signal submission queue active</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="welcome-section">
+        <div class="section-head-center">
+          <p class="eyebrow" id="howEyebrow">SIMPLE 4-STEP PROCESS</p>
+          <h2 id="howTitle">How to get started</h2>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3 id="step1Title">Choose your role</h3>
+            <p id="step1Desc">Sign in as a Citizen or an authorised CSC Worker using your 10-digit mobile number.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3 id="step2Title">Enter your details</h3>
+            <p id="step2Desc">Save your profile once to automatically pre-fill new public-service application forms.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3 id="step3Title">Save securely offline</h3>
+            <p id="step3Desc">Your draft and supporting attachment are encrypted with Web Crypto AES-GCM on this device.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">04</span>
+            <h3 id="step4Title">Print receipt &amp; sync</h3>
+            <p id="step4Desc">Print an acknowledgement slip anytime and queue applications for sync when back online.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="welcome-section" id="welcomeServicesPreview">
+        <div class="section-head-row">
+          <div>
+            <p class="eyebrow">AVAILABLE SERVICES</p>
+            <h2 id="availableServicesTitle">Public services directory</h2>
+          </div>
+        </div>
+        <div id="welcomeServiceCards" class="services-grid"></div>
+      </section>
+
+      <div class="notice-banner">
+        <div>
+          <strong>Demo Prototype Notice</strong>
+          <p>This offline website is a local demonstration prototype. It does not send SMS messages, verify Aadhaar/DigiLocker, or submit data to a government server. Never enter real sensitive citizen records.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN SCREEN -->
+    <section id="loginScreen" class="login-wrap hidden" aria-labelledby="loginHeading">
+      <div class="login-card">
+        <button id="backToWelcomeBtn" class="back-link" type="button">← Back to overview</button>
+        <p class="eyebrow" id="loginEyebrow">PHONE NUMBER VERIFICATION</p>
+        <h1 id="loginHeading">Sign in with OTP</h1>
+        <p class="login-sub" id="loginSub">Choose your role and enter your mobile number to generate a local demo OTP.</p>
+
+        <div class="role-toggle" role="radiogroup" aria-label="Select Role">
+          <button type="button" class="role-opt active" data-role="Citizen">
+            <strong>Citizen</strong>
+            <small>Personal applications</small>
+          </button>
+          <button type="button" class="role-opt" data-role="CSC Worker">
+            <strong>CSC Worker</strong>
+            <small>Assisted centre desk</small>
+          </button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <label for="loginPhone">
+            <span id="labelMobile">Mobile number</span>
+            <input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{10}" maxlength="10" required placeholder="Enter 10-digit mobile number">
+          </label>
+          <button class="btn primary full" id="sendOtpBtn" type="button">Generate OTP</button>
+
+          <div id="otpDemo" class="otp-demo hidden" role="status" aria-live="polite"></div>
+
+          <label id="otpLabel" class="hidden" for="loginOtp">
+            <span id="labelOtp">One-time password (OTP)</span>
+            <input id="loginOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit OTP">
+          </label>
+          <button class="btn primary full hidden" id="verifyOtpBtn" type="submit">Verify OTP &amp; sign in</button>
+          <p id="loginError" class="login-error" role="alert"></p>
+        </form>
+
+        <div class="demo-credentials">
+          <b>How offline demo login works</b>
+          <small>1. Pick Citizen or CSC Worker. 2. Enter any 10-digit number and click Generate OTP. 3. Enter the 6-digit code shown on screen (valid for 5 minutes). No SMS is sent.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED APP SHELL -->
+    <div id="appShell" class="app-wrap hidden">
+      <section class="hero">
+        <div>
+          <p class="eyebrow" id="heroEyebrow">PUBLIC SERVICE • WORKS OFFLINE</p>
+          <h1 id="heroTitle">Your service, even without a signal.</h1>
+          <p id="heroSub">Prepare applications securely. Your work stays encrypted on this device until a connection is available.</p>
+        </div>
+        <div class="hero-status-box">
+          <span id="heroConnPill" class="hero-conn">Online</span>
+          <small id="heroUserLine">Signed in</small>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Application Summary">
+        <article class="metric">
+          <span id="metricSavedLabel">Saved on this device</span>
+          <strong id="savedCount">0</strong>
+          <small id="metricSavedHint">Encrypted drafts &amp; records</small>
+        </article>
+        <article class="metric">
+          <span id="metricQueueLabel">Waiting to sync</span>
+          <strong id="queueCount">0</strong>
+          <small id="metricQueueHint">Queued locally</small>
+        </article>
+        <article class="metric">
+          <span id="metricSyncedLabel">Synced to cloud</span>
+          <strong id="syncedCount">0</strong>
+          <small id="metricSyncedHint">Saved in Firebase</small>
+        </article>
+        <article class="metric">
+          <span id="metricConnLabel">Connection</span>
+          <strong id="connectionText">—</strong>
+          <small id="connectionHint">Network status</small>
+        </article>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Portal Navigation">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="services" id="tabServices">Services directory</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="new" id="tabNew">New application</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="records" id="tabRecords">My applications</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="profile" id="tabProfile">User details</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="help" id="tabHelp">Help &amp; access</button>
+      </nav>
+
+      <!-- SERVICES DIRECTORY TAB -->
+      <section id="services" class="panel" role="tabpanel" aria-labelledby="tabServices">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">OFFICIAL CATALOG</p>
+            <h2 id="servicesHeading">Available public services</h2>
+          </div>
+          <span class="status-chip">Offline ready</span>
+        </div>
+        <p class="note">Browse eligibility, required documents, and estimated timelines. Select <strong>Apply now</strong> to start an offline draft for any service.</p>
+        <div id="serviceCards" class="services-grid"></div>
+      </section>
+
+      <!-- NEW APPLICATION TAB -->
+      <section id="new" class="panel hidden" role="tabpanel" aria-labelledby="tabNew">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" id="formEyebrow">APPLICATION FORM</p>
+            <h2 id="formHeading">Prepare a public-service application</h2>
+          </div>
+          <span class="status-chip" id="formModeChip">New draft</span>
+        </div>
+
+        <form id="applicationForm">
+          <input type="hidden" id="editingId" value="">
+          <div class="form-grid">
+            <label for="appName">
+              <span id="lblApplicantName">Applicant full name</span>
+              <input id="appName" name="name" required maxlength="100" autocomplete="name" placeholder="Enter full name">
+            </label>
+            <label for="appMobile">
+              <span id="lblApplicantMobile">Mobile number</span>
+              <input id="appMobile" name="mobile" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+            </label>
+            <label for="appService">
+              <span id="lblServiceType">Service type</span>
+              <select id="appService" name="service" required>
+                <option value="">Select a service</option>
+                <option value="Pension assistance">Pension assistance</option>
+                <option value="Ration card service">Ration card service</option>
+                <option value="Income certificate">Income certificate</option>
+                <option value="Residence certificate">Residence certificate</option>
+                <option value="Birth / death certificate">Birth / death certificate</option>
+                <option value="Other public service">Other public service</option>
+              </select>
+            </label>
+            <label for="appLocation">
+              <span id="lblLocation">CSC centre / village (optional)</span>
+              <input id="appLocation" name="location" maxlength="120" placeholder="Village, town, or CSC name">
+            </label>
+            <label class="wide" for="appDetails">
+              <span id="lblDetails">Application details</span>
+              <textarea id="appDetails" name="details" rows="4" required maxlength="1500" placeholder="Describe the service you need, relevant family/ward details, or request notes…"></textarea>
+            </label>
+            <label class="wide" for="document">
+              <span id="lblDocument">Supporting document (optional, max 5 MB)</span>
+              <input type="file" name="document" id="document" accept="image/*,.pdf">
+              <small id="existingAttachmentNote">Stored locally inside your encrypted draft. Avoid uploading sensitive documents on shared devices.</small>
+            </label>
+          </div>
+          <div class="form-footer">
+            <p id="validation" role="status">Your draft is encrypted with AES-GCM before it is saved on this device.</p>
+            <div class="btn-row">
+              <button class="btn secondary hidden" type="button" id="cancelEditBtn">Cancel edit</button>
+              <button class="btn primary" type="submit" id="saveAppBtn">Save securely offline</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- MY APPLICATIONS TAB -->
+      <section id="records" class="panel hidden" role="tabpanel" aria-labelledby="tabRecords">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LOCAL RECORDS</p>
+            <h2 id="recordsHeading">My applications</h2>
+          </div>
+          <div class="btn-row">
+            <button id="exportBtn" class="btn secondary" type="button">↓ Export backup</button>
+            <button id="syncBtn" class="btn primary" type="button">↻ Sync when online</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input id="recordSearch" type="search" placeholder="Search by applicant name, service, or ref ID…" aria-label="Search applications">
+          <select id="recordFilter" aria-label="Filter by status">
+            <option value="ALL">All statuses</option>
+            <option value="SAVED_OFFLINE">Saved offline</option>
+            <option value="SYNCED">Demo synced</option>
+          </select>
+        </div>
+
+        <div id="recordsList" class="records-list"></div>
+        <p class="note">Records are encrypted in IndexedDB on this browser for offline safety. Clicking <strong>Sync when online</strong> uploads queued records to the connected Firebase Firestore database (<code>prajank</code>).</p>
+      </section>
+
+      <!-- PROFILE TAB -->
+      <section id="profile" class="panel hidden" role="tabpanel" aria-labelledby="tabProfile">
+        <p class="eyebrow">USER PROFILE</p>
+        <h2 id="profileHeading">Your user details</h2>
+        <p class="note">Save your contact details once. They are stored locally on this device and automatically pre-fill new application forms.</p>
+        <form id="profileForm">
+          <div class="form-grid">
+            <label>Full name<input name="fullName" maxlength="100" required placeholder="Enter your full name"></label>
+            <label>Mobile number<input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number"></label>
+            <label>Email address (optional)<input name="email" type="email" maxlength="120" placeholder="name@example.com"></label>
+            <label>Village / town<input name="village" maxlength="120" placeholder="Enter village or town"></label>
+            <label>CSC centre ID (CSC workers)<input name="cscCenterId" maxlength="40" placeholder="Optional CSC centre ID"></label>
+            <label>Role<input id="profileRole" readonly></label>
+            <label>Login ID<input id="profileLoginId" readonly></label>
+          </div>
+          <div class="form-footer">
+            <p id="profileMessage" role="status">Profile details are stored locally in this browser.</p>
+            <button class="btn primary" type="submit">Save user details</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- HELP & ACCESSIBILITY TAB -->
+      <section id="help" class="panel hidden" role="tabpanel" aria-labelledby="tabHelp">
+        <p class="eyebrow">ACCESSIBILITY &amp; OFFLINE GUIDE</p>
+        <h2 id="helpHeading">Help in your language</h2>
+        <p>Choose English, తెలుగు, or हिन्दी from the top menu. Use the voice guidance below to hear step-by-step instructions.</p>
+        <div class="help-actions">
+          <button class="btn secondary" id="speakBtn" type="button">▶ Read instructions aloud</button>
+          <button class="btn secondary" id="stopBtn" type="button">■ Stop voice</button>
+        </div>
+
+        <div class="help-grid">
+          <article class="info-card">
+            <h3>Offline readiness</h3>
+            <p id="swStateText">Service worker checking…</p>
+            <p id="storageStateText">Local storage checking…</p>
+            <p id="cloudStateText">Cloud database checking…</p>
+          </article>
+          <article class="info-card">
+            <h3>Data management</h3>
+            <p>Export a JSON backup of your decrypted records from <strong>My applications</strong>, or clear local demo data if using a shared device.</p>
+            <button class="btn danger-outline" id="clearDataBtn" type="button">Clear local demo data</button>
+          </article>
+        </div>
+
+        <div class="security-box">
+          <b>Security &amp; prototype reminder</b>
+          <p>Use a private device where possible. Lock the device, log out after assisting a citizen, and never enter real Aadhaar numbers, bank details, or sensitive records into this offline demonstration prototype.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        Prajanik Offline Public Services Prototype · <span id="storageState">Checking local storage…</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- APPLICATION DETAIL & PRINT RECEIPT MODAL -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">APPLICATION ACKNOWLEDGEMENT</p>
+          <h2 id="modalTitle">Application details</h2>
+        </div>
+        <button id="closeModalBtn" class="icon-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-foot no-print">
+        <button id="modalEditBtn" class="btn secondary" type="button">✎ Edit draft</button>
+        <button id="modalDeleteBtn" class="btn danger-outline" type="button">Delete</button>
+        <button id="modalPrintBtn" class="btn primary" type="button">🖨 Print receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING VOICE ASSISTANT BUTTON -->
+  <button id="voiceFab" class="voice-fab no-print" type="button" aria-label="Open Voice Assistant" aria-expanded="false" aria-controls="voicePanel">
+    <span class="voice-fab-icon" aria-hidden="true">🔊</span>
+    <span id="voiceFabLabel">Voice Help</span>
+  </button>
+
+  <!-- VOICE ASSISTANT PANEL -->
+  <aside id="voicePanel" class="voice-panel hidden no-print" role="dialog" aria-label="Prajanik Voice Assistant">
+    <div class="voice-panel-head">
+      <div class="voice-panel-title">
+        <span class="voice-orb" id="voiceOrb" aria-hidden="true">🔊</span>
+        <div>
+          <strong id="vaTitle">Voice Assistant</strong>
+          <small id="vaSub">Simple spoken help · Works offline</small>
+        </div>
+      </div>
+      <button id="closeVoiceBtn" class="icon-close" type="button" aria-label="Close voice assistant">×</button>
+    </div>
+
+    <div class="voice-status" id="vaStatus" role="status" aria-live="polite">
+      Tap any big button below to hear help in your language.
+    </div>
+
+    <div class="voice-quick-grid">
+      <button class="voice-action-btn" id="vaReadPageBtn" type="button">
+        <span aria-hidden="true">🔊</span>
+        <b id="vaReadPageLbl">Read this page</b>
+      </button>
+      <button class="voice-action-btn" id="vaGuideFormBtn" type="button">
+        <span aria-hidden="true">📝</span>
+        <b id="vaGuideFormLbl">Guide my form</b>
+      </button>
+      <button class="voice-action-btn" id="vaListServicesBtn" type="button">
+        <span aria-hidden="true">🏛</span>
+        <b id="vaListServicesLbl">Hear services</b>
+      </button>
+      <button class="voice-action-btn" id="vaCheckAppsBtn" type="button">
+        <span aria-hidden="true">📂</span>
+        <b id="vaCheckAppsLbl">My applications</b>
+      </button>
+    </div>
+
+    <div id="vaStepBar" class="voice-step-bar hidden">
+      <span id="vaStepText">Step 1 of 5</span>
+      <div class="btn-row">
+        <button id="vaStepRepeatBtn" class="btn secondary" type="button">↺ Repeat</button>
+        <button id="vaStepNextBtn" class="btn primary" type="button">Next →</button>
+      </div>
+    </div>
+
+    <div class="voice-controls">
+      <button id="vaMicBtn" class="btn secondary" type="button">🎤 <span id="vaMicLbl">Speak command</span></button>
+      <button id="vaSpeedBtn" class="btn secondary" type="button" data-slow="false">🐢 <span id="vaSpeedLbl">Slow voice</span></button>
+      <button id="vaStopBtn" class="btn danger-outline" type="button">■ <span id="vaStopLbl">Stop</span></button>
+    </div>
+
+    <p class="voice-note" id="vaOfflineNote">
+      Voice reading works offline using your phone’s built-in voice. Voice-to-text typing may require internet on some phones.
+    </p>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="firebase-db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
